@@ -23,7 +23,7 @@ class PromptProposal(BaseModel):
 class MetaAgent:
     def __init__(self):
         # The meta-agent uses the most powerful model available to analyze failures
-        self.llm = ChatGroq(model="llama3-70b-8192", temperature=0)
+        self.llm = ChatGroq(model="llama-3.1-8b-instant", temperature=0)
         
         # Mock database for pending proposals (would be stored in PostgreSQL in production)
         self.pending_proposals: Dict[str, PromptProposal] = {}

@@ -52,7 +52,7 @@ class EvalResult(BaseModel):
 class Evaluator:
     def __init__(self):
         # We build our own LLM-as-a-Judge, avoiding black-box third-party eval frameworks
-        self.llm = ChatGroq(model="llama3-70b-8192", temperature=0)
+        self.llm = ChatGroq(model="llama-3.1-8b-instant", temperature=0)
         
     def evaluate_run(self, query: str, final_answer: str, trace_data: Dict[str, Any]) -> EvalResult:
         """Calculates all 6 required multi-dimensional scores."""

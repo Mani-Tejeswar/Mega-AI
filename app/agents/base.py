@@ -7,7 +7,7 @@ class BaseAgent(ABC):
     def __init__(self):
         # We use Llama3-70b via Groq. It's free and insanely fast.
         self.llm = ChatGroq(
-            model="llama3-70b-8192", 
+            model="llama-3.1-8b-instant", 
             temperature=0, 
             # It will automatically look for GROQ_API_KEY in environment variables
         )

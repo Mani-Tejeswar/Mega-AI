@@ -1,6 +1,6 @@
 from app.models.state import SharedContext, AgentMessage, ToolCallLog
 from app.core.context import ContextManager
-from app.agents.compression import CompressionAgent
+from app.core.compression import CompressionAgent
 from app.agents.sub_agents import DecompositionAgent, RAGAgent, CritiqueAgent, SynthesisAgent
 from app.tools.sandbox import CodeSandboxTool
 from app.tools.web_search import WebSearchStubTool
@@ -20,7 +20,7 @@ class RoutingDecision(BaseModel):
 
 class Orchestrator:
     def __init__(self):
-        self.llm = ChatGroq(model="llama3-70b-8192", temperature=0)
+        self.llm = ChatGroq(model="llama-3.1-8b-instant", temperature=0)
         self.compression_agent = CompressionAgent()
         
         self.agents = {
@@ -41,7 +41,11 @@ class Orchestrator:
             ("system", """You are the Master Orchestrator. 
             You dynamically route execution to sub-agents or tools based on the context.
             Available Agents: decomposition, rag, critique, synthesis.
-            Available Tools: code_sandbox, web_search, db_lookup, self_reflection.
+            Available Tools: 
+            - code_sandbox (requires input: 'code' as string)
+            - web_search (requires input: 'query' as string)
+            - db_lookup (requires input: 'sql_query' as string)
+            - self_reflection (requires input: 'agent_name' and 'context_history')
             Decide the next step to fulfill the user's original query.
             If the query is fully answered and verified by critique, choose 'finish'."""),
             ("user", "Original Query: {query}\n\nRecent Context:\n{history}\n\nRemaining Budget: {budget}")
