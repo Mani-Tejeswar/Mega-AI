@@ -6,3 +6,4 @@ sqlalchemy
 langchain
 langchain-openai
 python-dotenv
+langchain-groq
