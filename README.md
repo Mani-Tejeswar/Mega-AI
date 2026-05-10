@@ -8,7 +8,7 @@ A containerized, production-grade multi-agent system with a self-improving evalu
 
 1. **Clone the repository**
    ```bash
-   git clone <your-repo-url>
+   git clone https://github.com/Mani-Tejeswar/Mega-AI.git
    cd Mega_AI
    ```
 
