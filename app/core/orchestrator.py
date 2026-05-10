@@ -4,6 +4,8 @@ from app.agents.compression import CompressionAgent
 from app.agents.sub_agents import DecompositionAgent, RAGAgent, CritiqueAgent, SynthesisAgent
 from app.tools.sandbox import CodeSandboxTool
 from app.tools.web_search import WebSearchStubTool
+from app.tools.db_lookup import DatabaseLookupTool
+from app.tools.self_reflection import SelfReflectionTool
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_groq import ChatGroq
 from pydantic import BaseModel, Field
@@ -11,7 +13,7 @@ from typing import Optional, Dict, Any
 
 class RoutingDecision(BaseModel):
     next_action: str = Field(description="Must be one of: 'agent', 'tool', 'finish'")
-    target_name: Optional[str] = Field(description="Name of agent (decomposition, rag, critique, synthesis) or tool (code_sandbox, web_search)")
+    target_name: Optional[str] = Field(description="Name of agent (decomposition, rag, critique, synthesis) or tool (code_sandbox, web_search, db_lookup, self_reflection)")
     tool_inputs: Optional[Dict[str, Any]] = Field(description="Inputs for the tool if next_action is 'tool'")
     budget_allocation: int = Field(description="Tokens to allocate for the next step")
     justification: str = Field(description="Structured reasoning for WHY you made this routing decision")
@@ -29,7 +31,9 @@ class Orchestrator:
         }
         self.tools = {
             "code_sandbox": CodeSandboxTool(),
-            "web_search": WebSearchStubTool()
+            "web_search": WebSearchStubTool(),
+            "db_lookup": DatabaseLookupTool(),
+            "self_reflection": SelfReflectionTool()
         }
         
     def get_routing_decision(self, context: SharedContext) -> RoutingDecision:
@@ -37,7 +41,7 @@ class Orchestrator:
             ("system", """You are the Master Orchestrator. 
             You dynamically route execution to sub-agents or tools based on the context.
             Available Agents: decomposition, rag, critique, synthesis.
-            Available Tools: code_sandbox, web_search.
+            Available Tools: code_sandbox, web_search, db_lookup, self_reflection.
             Decide the next step to fulfill the user's original query.
             If the query is fully answered and verified by critique, choose 'finish'."""),
             ("user", "Original Query: {query}\n\nRecent Context:\n{history}\n\nRemaining Budget: {budget}")

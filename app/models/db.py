@@ -1,5 +1,5 @@
 # app/models/db.py
-from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey
+from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, JSON
 from sqlalchemy.orm import declarative_base
 from datetime import datetime
 
@@ -29,3 +29,15 @@ class AgentLog(Base):
     latency = Column(Float)
     token_count = Column(Integer)
     policy_violations = Column(String, nullable=True) # JSON string of violations
+
+class EvalRun(Base):
+    """Stores every eval run for full reproducibility and diff-ability as required."""
+    __tablename__ = 'eval_runs'
+    
+    id = Column(String, primary_key=True, index=True) 
+    test_case_id = Column(String, nullable=False)
+    query = Column(String, nullable=False)
+    prompt_used = Column(String, nullable=False)
+    outputs_received = Column(String, nullable=False)
+    scores = Column(JSON, nullable=False) # Stores our 6 custom dimensions
+    timestamp = Column(DateTime, default=datetime.utcnow)
